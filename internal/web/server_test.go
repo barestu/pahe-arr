@@ -211,3 +211,34 @@ func TestEnqueue(t *testing.T) {
 		t.Fatalf("cancel: %s", b)
 	}
 }
+
+func TestFlareSolverrHealthButton(t *testing.T) {
+	ts, _ := newTestServer(t, "")
+	defer ts.Close()
+	for _, tc := range []struct {
+		name     string
+		code     int
+		response string
+		alert    string
+	}{
+		{"healthy", 200, `{"status":"ok"}`, "alert ok"},
+		{"unhealthy", 200, `{"status":"error"}`, "alert bad"},
+		{"unavailable", 503, `{"status":"ok"}`, "alert bad"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fs := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodGet || r.URL.Path != "/health" {
+					t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+				}
+				w.WriteHeader(tc.code)
+				_, _ = w.Write([]byte(tc.response))
+			}))
+			defer fs.Close()
+			form := url.Values{"flareSolverrUrl": {fs.URL + "/v1/"}, "paheDomain": {"unreachable.invalid"}}
+			res := post(t, client(), ts, "/settings/test/flaresolverr", form, true)
+			if got := body(t, res); !strings.Contains(got, tc.alert) {
+				t.Fatalf("unexpected health result: %s", got)
+			}
+		})
+	}
+}

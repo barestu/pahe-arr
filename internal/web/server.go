@@ -633,15 +633,10 @@ func testFlareSolverr(ctx context.Context, set config.Settings) testResult {
 	if set.FlareSolverrURL == "" {
 		return testResult{Message: "Enter the FlareSolverr URL, e.g. http://192.168.100.11:8191"}
 	}
-	target := "https://www.google.com/"
-	if set.PaheDomain != "" {
-		target = "https://" + set.PaheDomain + "/"
-	}
-	start := time.Now()
-	if _, err := cf.New(set.FlareSolverrURL).Solve(ctx, target); err != nil {
+	if err := cf.New(set.FlareSolverrURL).Health(ctx); err != nil {
 		return testResult{Message: friendly(err)}
 	}
-	return testResult{OK: true, Message: fmt.Sprintf("FlareSolverr answered and loaded %s in %.0fs.", strings.TrimSuffix(strings.TrimPrefix(target, "https://"), "/"), time.Since(start).Seconds())}
+	return testResult{OK: true, Message: "FlareSolverr is healthy."}
 }
 
 func testOutput(dir string) testResult {
