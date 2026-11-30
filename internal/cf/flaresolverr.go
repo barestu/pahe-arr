@@ -50,6 +50,34 @@ func New(endpoint string) *Client {
 	}
 }
 
+// Health checks the service without starting a browser session.
+func (c *Client) Health(ctx context.Context) error {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimSuffix(c.endpoint, "/v1")+"/health", nil)
+	if err != nil {
+		return err
+	}
+	res, err := c.httpClient.Do(req)
+	if err != nil {
+		return err
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return fmt.Errorf("FlareSolverr health check returned %s", res.Status)
+	}
+	var health struct {
+		Status string `json:"status"`
+	}
+	if err := json.NewDecoder(res.Body).Decode(&health); err != nil {
+		return fmt.Errorf("invalid FlareSolverr health response: %w", err)
+	}
+	if health.Status != "ok" {
+		return fmt.Errorf("unexpected FlareSolverr health status %q", health.Status)
+	}
+	return nil
+}
+
 type request struct {
 	Cmd        string `json:"cmd"`
 	URL        string `json:"url"`

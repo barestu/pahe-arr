@@ -23,7 +23,7 @@
         <input id="flareSolverrUrl" name="flareSolverrUrl" value="{{.S.FlareSolverrURL}}" placeholder="http://192.168.100.11:8191" autocomplete="off">
         <button type="button" class="btn" hx-post="/settings/test/flaresolverr" hx-include="#settings-form" hx-target="#t-fs" hx-disabled-elt="this" hx-indicator="#i-fs">Test</button>
       </div>
-       <span id="i-fs" class="htmx-indicator request-progress" role="status"><span class="spinner" aria-hidden="true"></span><span>Connecting to FlareSolverr and loading the test page…</span></span>
+       <span id="i-fs" class="htmx-indicator request-progress" role="status"><span class="spinner" aria-hidden="true"></span><span>Checking FlareSolverr health…</span></span>
       <p class="hint">Passes animepahe's Cloudflare check. Byparr works here too.</p>
       <div id="t-fs" aria-live="polite"></div>
     </div>
